@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ task.title }} · Step {{ play.step }} of {{ total }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{#- Every tappable part of the pretend phone is a normal form button.
+    "Show me": the button whose name matches `highlight` gets the show-me class. -#}
+{% macro tap(name, cls='', label=none) -%}
+<button type="submit" name="button" value="{{ name }}"
+        class="tap {{ cls }}{% if highlight == name %} show-me{% endif %}"
+        {% if label %}aria-label="{{ label }}"{% endif %}>{{ caller() }}</button>
+{%- endmacro %}
+
+{% macro wa_tabs() -%}
+<nav class="tabbar">
+  {% call tap('tab_updates') %}Updates{% endcall %}
+  {% call tap('tab_calls') %}Calls{% endcall %}
+  {% call tap('tab_chats', 'active') %}Chats{% endcall %}
+  {% call tap('tab_settings') %}Settings{% endcall %}
+</nav>
+{%- endmacro %}
+
+{% macro wa_chat_list(sara_unread) -%}
+<div class="screen-title">Chats</div>
+<div class="search">Search</div>
+{% call tap('chat_sara', 'row') %}<span class="avatar">S</span><span class="row-text"><b>Sara</b><small>{{ 'How are you?' if sara_unread else 'See you tomorrow' }}</small></span>{% if sara_unread %}<span class="badge">1</span>{% endif %}{% endcall %}
+{% call tap('chat_ali', 'row') %}<span class="avatar">A</span><span class="row-text"><b>Ali</b><small>Thank you!</small></span>{% endcall %}
+{% call tap('chat_family', 'row') %}<span class="avatar">F</span><span class="row-text"><b>Family group</b><small>Photo</small></span>{% endcall %}
+{% call tap('chat_work', 'row') %}<span class="avatar">W</span><span class="row-text"><b>Work</b><small>Meeting at 5</small></span>{% endcall %}
+<div class="spacer"></div>
+{{ wa_tabs() }}
+{%- endmacro %}
+
+{% macro wa_chat_header(name, back='back_chats') -%}
+<div class="chat-head">
+  {% call tap(back, 'icon-btn', 'Back') %}‹{% endcall %}
+  <span class="avatar small">{{ name[0] }}</span><b class="chat-name">{{ name }}</b>
+  {% call tap('video_call', 'icon-btn', 'Video call') %}📹{% endcall %}
+  {% call tap('call_button', 'icon-btn', 'Voice call') %}📞{% endcall %}
+</div>
+{%- endmacro %}
+
+<main class="page">
+  <header class="bar">
+    <span class="task-name">{{ task.title }}</span>
+    <span class="step-count">Step {{ play.step }} of {{ total }}</span>
+    <form method="post" action="{{ url_for('exit_task') }}">
+      <button class="exit" type="submit">Exit</button>
+    </form>
+  </header>
+  <div class="progress" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-fill" style="width: {{ percent }}%"></div>
+  </div>
+
+  <div class="step-layout">
+    <!-- Left: the pretend phone -->
+    <div class="phone">
+      <div class="notch"></div>
+      <form class="screen screen-{{ step.screen }}" method="post"
+            action="{{ url_for('reply') if step.expected_text else url_for('tap') }}">
+
+      {% if step.screen == 'home' %}
+        <div class="status">9:41</div>
+        <div class="app-grid">
+          {% call tap('app_phone', 'app-tile') %}<span class="tile t-phone">📞</span>Phone{% endcall %}
+          {% call tap('app_messages', 'app-tile') %}<span class="tile t-messages">💬</span>Messages{% endcall %}
+          {% call tap('app_whatsapp', 'app-tile') %}<span class="tile t-whatsapp">✆</span>WhatsApp{% endcall %}
+          {% call tap('app_facebook', 'app-tile') %}<span class="tile t-facebook">f</span>Facebook{% endcall %}
+          {% call tap('app_mail', 'app-tile') %}<span class="tile t-mail">✉</span>Mail{% endcall %}
+          {% call tap('app_camera', 'app-tile') %}<span class="tile t-camera">📷</span>Camera{% endcall %}
+          {% call tap('app_photos', 'app-tile') %}<span class="tile t-photos">🌼</span>Photos{% endcall %}
+          {% call tap('app_clock', 'app-tile') %}<span class="tile t-clock">⏰</span>Clock{% endcall %}
+          {% call tap('app_settings', 'app-tile') %}<span class="tile t-settings">⚙</span>Settings{% endcall %}
+        </div>
+
+      {% elif step.screen == 'wa_chats' %}
+        {{ wa_chat_list(false) }}
+
+      {% elif step.screen == 'wa_chats_sara' %}
+        {{ wa_chat_list(true) }}
+
+      {% elif step.screen == 'wa_chat_ali' %}
+        {{ wa_chat_header('Ali') }}
+        <div class="messages">
+          <p class="bubble in">Thank you for the card!</p>
+          <p class="bubble out">You're welcome 😊</p>
+        </div>
+        <div class="compose">
+          {% call tap('attach', 'icon-btn', 'Add') %}+{% endcall %}
+          {% call tap('message_box', 'message-box') %}Message{% endcall %}
+        </div>
+
+      {% elif step.screen in ('wa_call', 'wa_call_speaker') %}
+        <div class="call">
+          <span class="avatar big">A</span>
+          <b class="call-name">Ali</b>
+          <span class="call-time">{{ '00:05' if step.screen == 'wa_call' else '00:41' }}</span>
+          <div class="call-buttons">
+            {% call tap('btn_speaker', 'round' ~ (' on' if step.screen == 'wa_call_speaker' else '')) %}🔊<small>Speaker</small>{% endcall %}
+            {% call tap('btn_video', 'round') %}📹<small>Video</small>{% endcall %}
+            {% call tap('btn_mute', 'round') %}🎤<small>Mute</small>{% endcall %}
+          </div>
+          {% call tap('end_call', 'round end') %}✕<small>End call</small>{% endcall %}
+        </div>
+
+      {% elif step.screen in ('wa_chat_sara', 'wa_chat_sara_sent') %}
+        {{ wa_chat_header('Sara') }}
+        <div class="messages">
+          <p class="bubble in">Hello! How are you?</p>
+          {% if step.screen == 'wa_chat_sara_sent' %}<p class="bubble out">I am fine ✓✓</p>{% endif %}
+        </div>
+        <div class="compose">
+          {% call tap('attach', 'icon-btn', 'Add') %}+{% endcall %}
+          {% call tap('message_box', 'message-box') %}Message{% endcall %}
+        </div>
+
+      {% elif step.screen == 'wa_typing' %}
+        {#- The compose box comes first in the page so pressing Enter sends the reply;
+            CSS moves it to the bottom of the phone. -#}
+        <div class="compose typing">
+          <label class="sr-only" for="reply">Your reply</label>
+          <input id="reply" name="reply" type="text" maxlength="200" autocomplete="off"
+                 placeholder="Type here" autofocus>
+          {% call tap('send_button', 'send', 'Send') %}Send{% endcall %}
+        </div>
+        {{ wa_chat_header('Sara') }}
+        <div class="messages">
+          <p class="bubble in">Hello! How are you?</p>
+        </div>
+
+      {% elif step.screen == 'fb_feed' %}
+        <div class="fb-head"><b>facebook</b></div>
+        {% call tap('post_maya', 'post') %}<span class="row-text"><b>Maya Khan</b><small>Our school trip! 3 photos</small></span><span class="thumbs"><span class="ph p1">🏰</span><span class="ph p2">🌳</span><span class="ph p3">🚌</span></span>{% endcall %}
+        {% call tap('post_shop', 'post') %}<span class="row-text"><b>Garden Centre</b><small>Winter sale this weekend</small></span>{% endcall %}
+        <div class="spacer"></div>
+        <nav class="tabbar">
+          {% call tap('fb_home', 'active') %}Home{% endcall %}
+          {% call tap('fb_friends') %}Friends{% endcall %}
+          {% call tap('fb_menu') %}Menu{% endcall %}
+        </nav>
+
+      {% elif step.screen == 'fb_post' %}
+        <div class="chat-head">{% call tap('fb_back', 'icon-btn', 'Back') %}‹{% endcall %}<b class="chat-name">Maya Khan</b></div>
+        <p class="post-text">Our school trip! We saw the castle and had a picnic.</p>
+        <div class="photo-grid">
+          {% call tap('photo_1', 'photo p1', 'First photo') %}🏰{% endcall %}
+          {% call tap('photo_2', 'photo p2', 'Second photo') %}🌳{% endcall %}
+          {% call tap('photo_3', 'photo p3', 'Third photo') %}🚌{% endcall %}
+        </div>
+        <div class="post-actions">
+          {% call tap('like_button') %}👍 Like{% endcall %}
+          {% call tap('comment_button') %}💬 Comment{% endcall %}
+        </div>
+
+      {% elif step.screen in ('fb_photo_1', 'fb_photo_2') %}
+        {% set second = step.screen == 'fb_photo_2' %}
+        <div class="viewer">
+          <div class="viewer-top">{% call tap('close_photo', 'icon-btn', 'Close') %}✕{% endcall %}<span>{{ 2 if second else 1 }} of 3</span></div>
+          <div class="viewer-photo">
+            {% call tap('prev_photo', 'icon-btn arrow', 'Previous photo') %}‹{% endcall %}
+            <span class="big-photo {{ 'p2' if second else 'p1' }}">{{ '🌳' if second else '🏰' }}</span>
+            {% call tap('next_photo', 'icon-btn arrow', 'Next photo') %}›{% endcall %}
+          </div>
+          <div class="post-actions">
+            {% call tap('like_button') %}👍 Like{% endcall %}
+            {% call tap('comment_button') %}💬 Comment{% endcall %}
+          </div>
+        </div>
+
+      {% elif step.screen == 'mail_inbox' %}
+        <div class="screen-title">Inbox</div>
+        {% call tap('email_health', 'row') %}<span class="row-text"><b>Health Centre</b><small>Your appointment</small></span>{% endcall %}
+        {% call tap('email_bank', 'row') %}<span class="row-text"><b>Bank</b><small>Your monthly statement</small></span>{% endcall %}
+        {% call tap('email_tom', 'row') %}<span class="row-text"><b>Tom</b><small>Lunch on Sunday?</small></span>{% endcall %}
+        <div class="spacer"></div>
+        <nav class="tabbar">{% call tap('compose_email') %}✏ New email{% endcall %}</nav>
+
+      {% elif step.screen == 'mail_email' %}
+        <div class="chat-head">{% call tap('back_inbox', 'text-btn') %}‹ Inbox{% endcall %}</div>
+        <div class="email">
+          <b>Health Centre</b>
+          <small>Your appointment</small>
+          <p>Dear patient, your appointment is on Tuesday at 10:30 in the morning. The letter is below.</p>
+          {% call tap('attachment', 'file') %}📄 Appointment letter{% endcall %}
+        </div>
+        <div class="spacer"></div>
+        <nav class="tabbar">
+          {% call tap('reply_email') %}Reply{% endcall %}
+          {% call tap('delete_email') %}Delete{% endcall %}
+        </nav>
+
+      {% elif step.screen == 'mail_letter' %}
+        <div class="chat-head">{% call tap('letter_done', 'text-btn') %}Done{% endcall %}<b class="chat-name">Appointment letter</b></div>
+        <div class="letter">
+          <p><b>Health Centre</b></p>
+          <p>Appointment: Tuesday, 10:30 am</p>
+          <p>Please arrive 10 minutes early and bring a list of your medicines.</p>
+        </div>
+        <nav class="tabbar">{% call tap('share_letter') %}Share{% endcall %}</nav>
+      {% endif %}
+
+      </form>
+    </div>
+
+    <!-- Right: story, instruction, help -->
+    <div class="help-side">
+      <section class="panel instruction">
+        <p class="story">{{ task.story }}</p>
+        <p class="do-this">{{ step.instruction }}</p>
+      </section>
+
+      <div class="help-buttons">
+        <form method="post" action="{{ url_for('clue') }}">
+          <button class="big-button" type="submit">Give me a clue</button>
+        </form>
+        {% if show_me_button %}
+        <form method="post" action="{{ url_for('show_me') }}">
+          <button class="big-button" type="submit">Show me</button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if play.clue %}
+      <section class="clue-box" aria-live="polite">
+        <p class="label">Clue</p>
+        <p>{{ play.clue }}</p>
+      </section>
+      {% endif %}
+
+      {% if play.show_me %}
+      <p class="show-me-note">The right button is lit up with a blue border. Tap it when you're ready.</p>
+      {% endif %}
+
+      {% if play.message %}
+      <p class="gentle" role="status">{{ play.message }}</p>
+      {% endif %}
+    </div>
+  </div>
+</main>
+</body>
+</html>

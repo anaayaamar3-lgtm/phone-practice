@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phone Practice</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <h1>Phone Practice</h1>
+    <p class="lead">Pick something to practise. It's a pretend phone, so nothing can break.</p>
+  </header>
+
+  {% if not_found %}
+  <section class="notice">
+    <p>Sorry, we couldn't find that page.</p>
+    <a class="big-button primary" href="{{ url_for('home') }}">Back to tasks</a>
+  </section>
+  {% endif %}
+
+  <section class="cards">
+    {% for task, last in cards %}
+    <article class="card app-{{ task.app|lower }}">
+      <p class="card-app">{{ task.app }}</p>
+      <h2>{{ task.title }}</h2>
+      <p class="last">
+        {% if last is none %}Not tried yet
+        {% elif last.finished %}Last time: done in {{ format_time(last.time_taken) }},
+          {{ last.clues_used }} clue{{ '' if last.clues_used == 1 else 's' }},
+          {{ last.mistakes }} mistake{{ '' if last.mistakes == 1 else 's' }}
+        {% else %}Last time: not finished yet
+        {% endif %}
+      </p>
+      <p>{{ task.description }}</p>
+      <form method="post" action="{{ url_for('start', task_id=task.id) }}">
+        <button class="big-button primary" type="submit">Start</button>
+      </form>
+    </article>
+    {% endfor %}
+  </section>
+</main>
+</body>
+</html>

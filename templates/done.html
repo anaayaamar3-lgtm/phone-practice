@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Well done · Phone Practice</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="page">
+  <header class="bar">
+    <span class="task-name">{{ task.title }}</span>
+    <span class="step-count">Step 5 of 5</span>
+  </header>
+  <div class="progress" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-fill" style="width: 100%"></div>
+  </div>
+
+  <section class="panel well-done">
+    <h1>Well done!</h1>
+    <p>{{ task.done_message }}</p>
+  </section>
+
+  <section class="results">
+    <div class="panel">
+      <h2>This time</h2>
+      <div class="stats">
+        <div class="stat"><strong>{{ attempt.clues_used }}</strong><span>clue{{ '' if attempt.clues_used == 1 else 's' }}</span></div>
+        <div class="stat"><strong>{{ attempt.mistakes }}</strong><span>mistake{{ '' if attempt.mistakes == 1 else 's' }}</span></div>
+        <div class="stat"><strong>{{ format_time(attempt.time_taken) }}</strong><span>time taken</span></div>
+      </div>
+    </div>
+    <div class="panel compare">
+      <h2>{% if first_try %}Next time{% else %}Compared with last time{% endif %}</h2>
+      {% for line in comparison %}<p>{{ line }}</p>{% endfor %}
+    </div>
+  </section>
+
+  <section class="actions">
+    <form method="post" action="{{ url_for('start', task_id=task.id) }}">
+      <button class="big-button" type="submit">Practise again</button>
+    </form>
+    <a class="big-button" href="{{ url_for('home') }}">Back to tasks</a>
+  </section>
+</main>
+</body>
+</html>
