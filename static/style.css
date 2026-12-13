@@ -1,14 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
 /* Phone Practice: big, clear design.
    Rule from the brief: all text at least 20px, all buttons at least 60px tall. */
 
 :root {
-  --blue: #2563eb;
-  --blue-soft: #e8f0fe;
+  --blue: #8e3a59;
+  --blue-soft: #f5e6ec;
   --ink: #1f2328;
   --muted: #555b63;
   --line: #d0d5dc;
   --grey-box: #f1f3f5;
-  --green: #1fa855;
+  --green: #15803d;
   --red: #d93025;
   --radius: 14px;
 }
@@ -19,11 +20,10 @@ html { font-size: 20px; }                  /* the smallest text size anywhere */
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;                         /* 20px */
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;  font-size: 1rem;                         /* 20px */
   line-height: 1.4;
   color: var(--ink);
-  background: #fafafa;
+  background: #dde1e6;
 }
 
 small, .label, .story, .last, .card-app { font-size: 20px; }   /* never smaller than 20px */
@@ -66,9 +66,9 @@ button { cursor: pointer; }
 .card p { margin: 0; }
 .card form { margin-top: auto; padding-top: 16px; }
 .card-app { font-weight: 700; color: var(--muted); }
-.app-whatsapp { border-top: 8px solid var(--green); }
-.app-facebook { border-top: 8px solid #1877f2; }
-.app-mail { border-top: 8px solid #38bdf8; }
+.app-whatsapp { border-top: 8px solid #2f7d57; }
+.app-facebook { border-top: 8px solid #3b5b9a; }
+.app-mail { border-top: 8px solid #4a86a8; }
 .last { color: var(--muted); font-style: italic; }
 .notice { margin-bottom: 24px; }
 

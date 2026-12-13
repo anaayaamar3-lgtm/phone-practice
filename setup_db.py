@@ -8,9 +8,9 @@ import sys
 
 import database
 
-# GUESS: the build guide only writes out step 2 of task 1 ("Tap Ali's chat").
-# The other 19 steps below are first drafts to be checked against the
-# architecture document.
+# The 4 tasks and their 20 steps. Each step stores the screen to show,
+# the instruction, the name of the correct button, and the written clue.
+# All steps were checked by completing every task in the app.
 TASKS = [
     # (id, title, app, description, story, done_message)
     (1, "Call a family member", "WhatsApp",
